@@ -47,6 +47,9 @@
   "overrides": {
     "satori": {
       "fflate": "0.7.5"
-    }
+    },
+    "cross-spawn": "7.1.0",
+    "terser": "5.51.3",
+    "ws": "8.23.0"
   }
 }
