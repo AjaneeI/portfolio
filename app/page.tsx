@@ -4,6 +4,8 @@ import { ArrowUpRight } from "./arrow-up-right";
 /* eslint-disable @next/next/no-img-element -- A fixed-dimension local hero avoids vinext image-runtime dependencies. */
 import { SiteNav } from "./site-nav";
 
+export const dynamic = "force-dynamic";
+
 const principles = [
   ["Baseline first", "Start with the simplest credible system, define success, and make added complexity earn its place."],
   ["Bound the tools", "Permissions, data scope, semantic rules, and approval gates are part of the architecture."],

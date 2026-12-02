@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { SiteNav } from "../site-nav";
 import "./events.css";
-import { workshops } from "./workshops";
+import { workshops, type Workshop } from "./workshops";
+import { getWorkshopState, partitionWorkshops } from "./workshop-state.mjs";
+import { getWorkshopTime } from "./workshop-clock";
+
+export const dynamic = "force-dynamic";
 
 const siteUrl = "https://ajaneeigharo.com";
 const pageUrl = siteUrl + "/events";
@@ -33,7 +37,8 @@ export const metadata: Metadata = {
 
 // A calendar landing page is not a Google single-event detail page. Use
 // CollectionPage + ItemList rather than claiming Event rich-result eligibility.
-const structuredData = {
+function createStructuredData(records: readonly Workshop[]) {
+  return {
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -49,14 +54,13 @@ const structuredData = {
         { "@type": "Thing", name: "Hands-on AI workshops in Boston" },
       ],
       creator: { "@id": siteUrl + "/#person" },
-      mainEntity: { "@id": pageUrl + "#upcoming-workshops" },
+      mainEntity: { "@id": pageUrl + "#workshops" },
     },
     {
       "@type": "ItemList",
-      "@id": pageUrl + "#upcoming-workshops",
-      name: "Upcoming Applied AI in Practice workshops",
-      itemListOrder: "https://schema.org/ItemListOrderAscending",
-      itemListElement: workshops.map((workshop, index) => ({
+      "@id": pageUrl + "#workshops",
+      name: "Applied AI in Practice workshops",
+      itemListElement: records.map((workshop, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: workshop.name,
@@ -71,7 +75,8 @@ const structuredData = {
       ],
     },
   ],
-};
+  };
+}
 
 const questions = [
   {
@@ -101,14 +106,46 @@ const questions = [
   },
 ] as const;
 
-export default function EventsPage() {
+function WorkshopList({ records, now }: { records: readonly Workshop[]; now: number }) {
+  return (
+    <div className="events-workshop-list">
+            {records.map((workshop) => {
+              const state = getWorkshopState(workshop, now);
+              return (
+              <article className="events-workshop" id={workshop.id} key={workshop.id}>
+                <div className="events-date-block" aria-hidden="true">
+                  <span>{workshop.month}</span><strong>{workshop.day}</strong>
+                </div>
+                <div className="events-workshop-content">
+                  <p className="events-workshop-date">
+                    <time dateTime={workshop.starts}>{workshop.dateLabel}</time>
+                    <span aria-hidden="true"> · </span>{workshop.timeLabel}
+                  </p>
+                  <h3><a href={`/events/${workshop.id}`}>{workshop.name}</a></h3>
+                  <p className="events-speakers">With {workshop.speakers}</p>
+                  <p>{workshop.summary}</p>
+                  <ul className="events-tag-list" aria-label="Workshop topics">
+                    {workshop.tags.map((tag) => <li key={tag}>{tag}</li>)}
+                  </ul>
+                  <a className="events-details-link" href={`/events/${workshop.id}`}>Workshop details</a>{" "}
+                  <a className="events-register" href={workshop.registrationUrl} data-workshop-action={state.isPast ? "archive" : "registration"} target="_blank" rel="noopener noreferrer">{state.actionLabel} <span aria-hidden="true">↗</span></a>
+                </div>
+              </article>
+            ); })}
+          </div>
+  );
+}
+
+export default async function EventsPage() {
+  const now = await getWorkshopTime();
+  const { upcoming, past } = partitionWorkshops(workshops, now);
   return (
     <>
       <SiteNav label="Events navigation" current="events" />
       <main id="main-content" className="events-page">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(createStructuredData([...upcoming, ...past])).replace(/</g, "\\u003c") }}
         />
         <section className="events-hero" aria-labelledby="events-title">
           <noscript><style>{`.events-reveal { opacity:1!important; transform:none!important; filter:none!important; }`}</style></noscript>
@@ -136,41 +173,28 @@ export default function EventsPage() {
           <p>UMass Boston featured the student-led workshop and speaker series founded by Ajanee Igharo.</p>
         </aside>
 
-        <section className="events-section events-upcoming" aria-labelledby="events-upcoming-title">
+        {upcoming.length > 0 && <section className="events-section events-upcoming" id="upcoming-workshops" aria-labelledby="events-upcoming-title">
           <div className="events-heading">
             <p className="events-section-label">Upcoming in Boston</p>
             <h2 id="events-upcoming-title">Workshops you can put to work.</h2>
             <p>Meet practitioners, try real workflows, and leave with something useful.</p>
           </div>
-          <div className="events-workshop-list">
-            {workshops.map((workshop) => (
-              <article className="events-workshop" id={workshop.id} key={workshop.id}>
-                <div className="events-date-block" aria-hidden="true">
-                  <span>{workshop.month}</span><strong>{workshop.day}</strong>
-                </div>
-                <div className="events-workshop-content">
-                  <p className="events-workshop-date">
-                    <time dateTime={workshop.starts}>{workshop.dateLabel}</time>
-                    <span aria-hidden="true"> · </span>{workshop.timeLabel}
-                  </p>
-                  <h3><a href={`/events/${workshop.id}`}>{workshop.name}</a></h3>
-                  <p className="events-speakers">With {workshop.speakers}</p>
-                  <p>{workshop.summary}</p>
-                  <ul className="events-tag-list" aria-label="Workshop topics">
-                    {workshop.tags.map((tag) => <li key={tag}>{tag}</li>)}
-                  </ul>
-                  <a className="events-details-link" href={`/events/${workshop.id}`}>Workshop details</a>{" "}
-                  <a className="events-register" href={workshop.registrationUrl} target="_blank" rel="noopener noreferrer">Register <span aria-hidden="true">↗</span></a>
-                </div>
-              </article>
-            ))}
-          </div>
+          <WorkshopList records={upcoming} now={now} />
           <p className="events-venue">
             <strong>Venue:</strong> Venture Development Center, 3rd Floor, Wheatley Hall,
             UMass Boston, 100 Morrissey Boulevard, Boston, MA 02125.
             Check the live calendar for any updates.
           </p>
-        </section>
+        </section>}
+
+        {past.length > 0 && <section className="events-section events-upcoming" id="past-workshops" aria-labelledby="events-past-title">
+          <div className="events-heading">
+            <p className="events-section-label">Past workshops</p>
+            <h2 id="events-past-title">Learn from recent sessions.</h2>
+            <p>Explore the programs and event details from completed workshops.</p>
+          </div>
+          <WorkshopList records={past} now={now} />
+        </section>}
 
         <section className="events-section events-calendar-section" aria-labelledby="events-calendar-title">
           <div className="events-heading">

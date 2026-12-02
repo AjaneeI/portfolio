@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- Match existing native portfolio navigation. */
 import styles from "./project-contact.module.css";
 
 export function ProjectContact() {

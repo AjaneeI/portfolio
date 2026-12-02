@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { after } from 'node:test';
 import { createWorker } from './worker-test-runtime.mjs';
-const worker = createWorker();
+const worker = createWorker(undefined, { now: Date.parse('2026-12-02T17:00:00Z') });
 after(() => worker.dispose());
 async function page(path) {
   const res = await response(path);
@@ -308,7 +308,7 @@ test('independent series preserves its place, credit, artwork and public calenda
   assert.ok(html.indexOf('id="series"') > html.indexOf('id="hero-title"'));
   assert.ok(html.indexOf('id="series"') < html.indexOf('id="work"'));
   assert.match(series, /src="\/applied-ai-in-practice-ap-monogram\.png"/);
-  assert.doesNotMatch(series, /PEAAII|sponsor|waitlist/i);
+  assert.doesNotMatch(series, /PEAAII|sponsor/i);
   assert.match(series, /Featured in UMass Boston News/);
   const links = [...series.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(links, ['https://www.umb.edu/news/recent-news/mba-student-led-ai-workshop-and-speaker-series-coming-to-umass-boston/#:~:text=The%20Applied%20AI%20in%20Practice%20workshop%20and%20speaker%20series%20was%20created', 'https://luma.com/1sts0xgz', 'https://luma.com/gzrgw7b0', '/events']);
@@ -318,13 +318,13 @@ test('workshops publish the approved programs and link both approved registratio
   const html = await page('/');
   const sessions = [...html.matchAll(/<article class="series-event"[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]);
   assert.equal(sessions.length, 2);
-  assert.match(sessions[0], /GTM Engineering: Discover an emerging career at the intersection of AI, business, marketing, and technology\./);
+  assert.match(sessions[0], /GTM Engineering: Building AI-Powered Workflows with Claude &amp; MCP/);
   assert.match(sessions[0], /Amrutha “Amu” Killada/);
   assert.match(sessions[0], /datetime="2026-12-03"/i);
   assert.match(sessions[0], /Thu[^<]*Dec 3, 2026/);
   assert.match(sessions[0], /3:30–4:45 PM ET/);
   assert.match(sessions[0], /href="https:\/\/luma\.com\/1sts0xgz"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
-  assert.match(sessions[1], /Becoming AI-First: Context Capture &amp; Starting with the Why/);
+  assert.match(sessions[1], /Becoming AI-First: Context Engineering, AI Agents &amp; Custom Skills/);
   assert.match(sessions[1], /Alex Turgeon and Logan Reilly/);
   assert.match(sessions[1], /datetime="2026-12-11"/i);
   assert.match(sessions[1], /Fri[^<]*Dec 11, 2026/);
@@ -381,7 +381,7 @@ test('supporting projects and Series remain discoverable without changing select
  const resume=await page('/resume');
  assert.match(resume, /href="\/events">Series<\/a>/);
  const events=await page('/events');
- assert.ok(events.includes('GTM Engineering: Discover an emerging career at the intersection of AI, business, marketing, and technology.'));
+ assert.ok(events.includes('GTM Engineering: Building AI-Powered Workflows with Claude &amp; MCP'));
  assert.ok(events.includes('href="https://luma.com/applied-ai-in-practice"'));
 });
 

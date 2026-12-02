@@ -5,11 +5,11 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../public/portfolio-analytics.js', import.meta.url), 'utf8');
 function setup({ hostname = 'ajaneeigharo.com', privateSignal = false, search = '?private=example' } = {}) {
   const listeners = {}, scripts = [], window = {};
-  class Element { constructor(href, purpose) { this.href = href; this.purpose = purpose; } closest() { return this; } getAttribute() { return this.purpose; } }
+  class Element { constructor(href, purpose, action) { this.href = href; this.purpose = purpose; this.action = action; } closest() { return this; } getAttribute(name) { return name === "data-contact-purpose" ? this.purpose : name === "data-workshop-action" ? this.action : null; } }
   const document = { referrer: 'https://chatgpt.com/?sensitive=example', head: { appendChild: s => scripts.push(s) }, createElement: () => ({}), addEventListener: (name, callback) => listeners[name] = callback };
   const context = { window, document, location: { hostname, origin: `https://${hostname}`, pathname: '/events', search }, navigator: { globalPrivacyControl: privateSignal }, URL, URLSearchParams, Element, Date };
   vm.runInNewContext(source, context);
-  return { scripts, window, click: (href, purpose) => listeners.click?.({ target: new Element(href, purpose) }), again: () => vm.runInNewContext(source, context) };
+  return { scripts, window, click: (href, purpose, action) => listeners.click?.({ target: new Element(href, purpose, action) }), again: () => vm.runInNewContext(source, context) };
 }
 test('contact purpose accepts only fixed hiring or consulting labels without mailto contents', () => {
   const s = setup();
@@ -55,4 +55,15 @@ test('unapproved or incomplete campaign combinations do not override attribution
     assert.equal(config.campaign_name,undefined);
     assert.doesNotMatch(JSON.stringify(config),/someone|private|utm_/);
   }
+});
+
+test('archived event views do not count as registration intent while open and waitlist clicks still do', () => {
+  const s = setup();
+  s.click('https://luma.com/1sts0xgz', undefined, 'archive');
+  s.click('https://luma.com/gzrgw7b0', undefined, 'archive');
+  s.click('https://luma.com/1sts0xgz', undefined, 'registration');
+  s.click('https://luma.com/gzrgw7b0', undefined, 'registration');
+  const events = Array.from(s.window.dataLayer, x => Array.from(x)).filter(x => x[0] === 'event');
+  assert.deepEqual(events.map(x => x[1]), ['workshop_registration_click', 'workshop_registration_click']);
+  assert.deepEqual(events.map(x => x[2].workshop_slug), ['gtm-engineering', 'becoming-ai-first']);
 });

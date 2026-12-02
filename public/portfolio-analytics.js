@@ -57,6 +57,7 @@
       if (["hiring", "consulting"].includes(purpose)) parameters.contact_purpose = purpose;
     } else if (["luma.com", "lu.ma"].includes(url.hostname)) {
       const slug = workshops[url.pathname];
+      if (slug && anchor.getAttribute("data-workshop-action") === "archive") return;
       name = slug ? "workshop_registration_click" : "calendar_click";
       parameters.destination_category = slug ? "workshop_registration" : "series_calendar";
       if (slug) parameters.workshop_slug = slug;
