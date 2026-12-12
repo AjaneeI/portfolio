@@ -18,7 +18,7 @@ This guide covers the existing professional website and its `/events` expansion.
 | Tested candidate source commit | Recorded in the companion `release-receipt.json` after the candidate commit |
 | Candidate source/deployment archive and SHA-256 | `candidate-deployment.tar`; exact SHA-256 recorded in companion receipt |
 | Candidate saved Sites version | Not saved; existing Sites source branch and production remain unchanged |
-| Candidate owner preview and browser evidence | Existing Cloud port-3000 preview serves `/events`; browser QA and screenshots blocked by the authentication-origin approval gate |
+| Candidate owner preview and browser evidence | Existing Cloud port-3000 preview serves `/events`; desktop/mobile, keyboard, 200% zoom, reduced-motion and calendar QA completed; screenshots accompany the receipt |
 | Mirror PR / merge commit | Draft PR and mirror commit are recorded in the companion receipt |
 | Production approval / deployment | Not granted or performed by this guide |
 
@@ -49,7 +49,7 @@ npm test
 git diff --check
 ```
 
-`npm test` builds the Vinext application and runs `tests/*.test.mjs`, including built-worker route tests. Use Node compatible with the repository's `>=22.13.0` requirement and its locked dependency set. Retain command outcomes, the tested commit, and any limitations in the release receipt; this document does not claim checks have passed merely because they are listed.
+`npm test` builds the Vinext application and runs `tests/*.test.mjs`, including built-worker route tests. Use Node compatible with the repository's `>=22.13.0` requirement and its locked dependency set. Retain command outcomes, the tested commit, and any limitations in the release receipt; this document does not claim checks have passed merely because they are listed. The final standard test runner stalled after its last rendered-HTML assertion; two fresh serial runs (`node --test --test-concurrency=1 tests/*.test.mjs`) completed with all 71 tests passing against the latest build. The runner exit delay remains unverified and is recorded in the receipt.
 
 Review existing route preservation, completed-event behavior, the New York archive boundary, manual archive behavior, structured Article/Event/BreadcrumbList identities, canonicals, sitemap/robots, registration destinations, and privacy protections. Verify original monogram bytes, publication permissions, responsive rendering, keyboard/zoom/reduced-motion behavior, image/font loading, and calendar fallback in the candidate preview. Keep screenshots and the browser report separate from the HTTP-only production baseline audit.
 
@@ -94,6 +94,6 @@ Redeploy the accepted previous archive-backed saved version through the existing
 
 ## Current verification limits
 
-The Cloud app responds on its configured port 3000. The managed Sites relay timed out; the existing Cloud HTTP preview was used without creating another Site or deployment environment. Opening that authenticated preview in the review browser redirected to `auth.openai.com`. Automatic approval review denied authority to observe that authentication origin because signing in was not authorized for this QA action. No credential entry, alternate browser path, visual acceptance claim, screenshot, or production deployment followed. Finish browser QA and captures after the user authorizes that access. This is a browser access limitation, not a production approval request.
+After the user authorized the preview authentication origin, browser QA completed against the same Cloud checkout on port 3000 through its local app route; no sign-in or credential entry was needed. Desktop 1440×796, mobile widths 320/390, and intermediate widths 601/780 showed no clipped visible text. Mobile menu keyboard navigation, the skip link, resource-to-topic links, breadcrumbs, founder work/résumé links and back-to-top navigation worked. The original AP image and scoped fonts rendered correctly; the homepage retained Georgia. Both completed workshops showed ended status without registration actions. The live calendar rendered “No Upcoming Events” and retained the canonical direct fallback. At actual 200% browser zoom, content reflowed without clipped text. Reduced-motion emulation removed smooth scrolling and AP transforms. QA corrected a narrow-screen recap heading size and verified both recaps at 320px. Screenshots and detailed evidence accompany the release receipt. These checks are scoped browser acceptance evidence, not a full WCAG audit or field-performance measurement. Production remains unchanged.
 
 The unchanged baseline lockfile has two open development-tool advisories from the required dependency audit: ESLint's overridden cross-spawn 7.1.0 (GHSA-w3gc-668g-rf8f, Windows command injection, high) and typescript-estree's minimatch 11.0.9 (GHSA-3924-r96c-gp9w, shared matcher cache weighting, low). No dependencies were introduced or upgraded in this content release. Audit results do not equal risk acceptance; assess compatible patched versions in a separately authorized dependency change.
