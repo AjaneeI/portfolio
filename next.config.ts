@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Keep request-time workshop metadata in the initial head for every visitor.
+  htmlLimitedBots: /.*/,
 };
 
 export default nextConfig;

@@ -54,16 +54,26 @@
       name = "contact_click";
       parameters.destination_category = "email";
       const purpose = anchor.getAttribute("data-contact-purpose");
-      if (["hiring", "consulting"].includes(purpose)) parameters.contact_purpose = purpose;
+      if (["hiring", "consulting", "speaker", "collaboration", "sponsorship", "media"].includes(purpose)) parameters.contact_purpose = purpose;
     } else if (["luma.com", "lu.ma"].includes(url.hostname)) {
       const slug = workshops[url.pathname];
-      if (slug && anchor.getAttribute("data-workshop-action") === "archive") return;
-      name = slug ? "workshop_registration_click" : "calendar_click";
-      parameters.destination_category = slug ? "workshop_registration" : "series_calendar";
+      if (slug && ["archive", "details"].includes(anchor.getAttribute("data-workshop-action"))) return;
+      const registration = Boolean(slug) || anchor.getAttribute("data-workshop-action") === "registration";
+      name = registration ? "workshop_registration_click" : "calendar_click";
+      parameters.destination_category = registration ? "workshop_registration" : "series_calendar";
       if (slug) parameters.workshop_slug = slug;
     } else if (url.origin === location.origin && url.pathname === "/Ajanee_Igharo_Applied_AI_Engineer_Resume.pdf") {
       name = "resume_download";
       parameters.destination_category = "resume_pdf";
+    } else if (url.origin === location.origin && (location.pathname === "/events" || location.pathname.startsWith("/events/"))) {
+      const destination = anchor.getAttribute("data-series-destination");
+      const matches = (destination === "portfolio" && url.pathname === "/") ||
+        (destination === "resume" && url.pathname === "/resume") ||
+        (destination === "project" && ["/work/agentic-analytics-lab", "/work/ai-workflow-reliability-console"].includes(url.pathname));
+      if (matches) {
+        name = "series_portfolio_click";
+        parameters.destination_category = destination;
+      }
     }
     if (name) gtag("event", name, parameters);
   }, { capture: true });

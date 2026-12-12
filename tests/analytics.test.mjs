@@ -5,11 +5,11 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../public/portfolio-analytics.js', import.meta.url), 'utf8');
 function setup({ hostname = 'ajaneeigharo.com', privateSignal = false, search = '?private=example' } = {}) {
   const listeners = {}, scripts = [], window = {};
-  class Element { constructor(href, purpose, action) { this.href = href; this.purpose = purpose; this.action = action; } closest() { return this; } getAttribute(name) { return name === "data-contact-purpose" ? this.purpose : name === "data-workshop-action" ? this.action : null; } }
+  class Element { constructor(href, purpose, action, destination) { this.href = href; this.purpose = purpose; this.action = action; this.destination = destination; } closest() { return this; } getAttribute(name) { return name === "data-contact-purpose" ? this.purpose : name === "data-workshop-action" ? this.action : name === "data-series-destination" ? this.destination : null; } }
   const document = { referrer: 'https://chatgpt.com/?sensitive=example', head: { appendChild: s => scripts.push(s) }, createElement: () => ({}), addEventListener: (name, callback) => listeners[name] = callback };
   const context = { window, document, location: { hostname, origin: `https://${hostname}`, pathname: '/events', search }, navigator: { globalPrivacyControl: privateSignal }, URL, URLSearchParams, Element, Date };
   vm.runInNewContext(source, context);
-  return { scripts, window, click: (href, purpose, action) => listeners.click?.({ target: new Element(href, purpose, action) }), again: () => vm.runInNewContext(source, context) };
+  return { scripts, window, click: (href, purpose, action, destination) => listeners.click?.({ target: new Element(href, purpose, action, destination) }), again: () => vm.runInNewContext(source, context) };
 }
 test('contact purpose accepts only fixed hiring or consulting labels without mailto contents', () => {
   const s = setup();
@@ -17,6 +17,44 @@ test('contact purpose accepts only fixed hiring or consulting labels without mai
   const events = Array.from(s.window.dataLayer, x => Array.from(x)).filter(x => x[0] === 'event');
   assert.deepEqual(events.map(x => x[2].contact_purpose), ['hiring', 'consulting', undefined]);
   assert.doesNotMatch(JSON.stringify(events), /private|mailto|subject/);
+});
+
+test('series inquiry purposes remain bounded labels without message contents', () => {
+  const s = setup();
+  for (const purpose of ['speaker', 'collaboration', 'sponsorship', 'media']) s.click('mailto:private@example.com?subject=private', purpose);
+  const events = Array.from(s.window.dataLayer, x => Array.from(x)).filter(x => x[0] === 'event');
+  assert.deepEqual(events.map(x => x[2].contact_purpose), ['speaker', 'collaboration', 'sponsorship', 'media']);
+  assert.doesNotMatch(JSON.stringify(events), /private|mailto|subject/);
+});
+
+test('series navigation records only an allowlisted internal destination category', () => {
+  const s = setup();
+  s.click('/#work', undefined, undefined, 'portfolio');
+  s.click('/work/agentic-analytics-lab?private=example', undefined, undefined, 'project');
+  s.click('/resume', undefined, undefined, 'resume');
+  s.click('https://external.example/private', undefined, undefined, 'project');
+  s.click('/resume', undefined, undefined, 'private');
+  s.click('/private', undefined, undefined, 'resume');
+  const events = Array.from(s.window.dataLayer, x => Array.from(x)).filter(x => x[0] === 'event');
+  assert.deepEqual(events.map(x => x[1]), ['series_portfolio_click', 'series_portfolio_click', 'series_portfolio_click']);
+  assert.deepEqual(events.map(x => x[2].destination_category), ['portfolio', 'project', 'resume']);
+  assert.doesNotMatch(JSON.stringify(events), /private|external|example|agentic|https/);
+});
+
+test('historical informational links do not count as registration intent', () => {
+  const s = setup();
+  s.click('https://luma.com/1sts0xgz', undefined, 'details');
+  const events = Array.from(s.window.dataLayer, x => Array.from(x)).filter(x => x[0] === 'event');
+  assert.equal(events.length, 0);
+});
+
+test('calendar registration buttons retain registration intent separately from calendar browsing', () => {
+  const s = setup();
+  s.click('https://lu.ma/applied-ai-in-practice');
+  s.click('https://lu.ma/applied-ai-in-practice', undefined, 'registration');
+  const events = Array.from(s.window.dataLayer, x => Array.from(x)).filter(x => x[0] === 'event');
+  assert.deepEqual(events.map(x => x[1]), ['calendar_click', 'workshop_registration_click']);
+  assert.deepEqual(events.map(x => x[2].destination_category), ['series_calendar', 'workshop_registration']);
 });
 test('tracks intended actions without custom email, URL or query payloads', () => {
   const s = setup();
