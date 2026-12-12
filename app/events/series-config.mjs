@@ -7,7 +7,7 @@ export const series = {
   tagline: 'Bridging AI education and industry practice.',
   founder: 'Ajanee Igharo',
   calendarUrl: 'https://lu.ma/applied-ai-in-practice',
-  organizationLinkedInUrl: null,
+  organizationLinkedInUrl: 'https://www.linkedin.com/company/applied-ai-in-practice/',
   mode: 'active',
   // June 1 at midnight in Boston/New York (daylight saving time).
   archiveAt: '2027-06-01T00:00:00-04:00',
