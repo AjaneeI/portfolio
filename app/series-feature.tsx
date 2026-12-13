@@ -14,7 +14,7 @@ export async function SeriesFeature() {
     <section className="series-showcase" id="series" aria-labelledby="series-title">
       <div className="series-frame">
         <div className="series-identity">
-          <img src="/applied-ai-in-practice-ap-monogram.png" alt="" width="480" height="480" loading="lazy" />
+          <img src="/applied-ai-in-practice-ap-monogram-hires.webp" alt="" width="1254" height="1254" loading="lazy" />
         </div>
         <div className="series-description">
           <p className="series-kicker">{upcoming.length ? "Upcoming · Founder-led series" : "Founder-led series"}</p>

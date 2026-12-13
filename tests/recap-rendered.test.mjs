@@ -5,7 +5,7 @@ import { series } from '../app/events/series-config.mjs';
 
 const site = 'https://ajaneeigharo.com';
 const calendar = 'https://lu.ma/applied-ai-in-practice';
-const monogram = `${site}/applied-ai-in-practice-ap-monogram.png`;
+const monogram = `${site}/applied-ai-in-practice-ap-monogram-hires.webp`;
 const workshops = [
   {
     path: '/events/gtm-engineering',

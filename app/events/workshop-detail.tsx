@@ -8,7 +8,7 @@ import { getWorkshopTime } from "./workshop-clock";
 import "./events.css";
 
 const base = "https://ajaneeigharo.com";
-const seriesImage = `${base}/applied-ai-in-practice-ap-monogram.png`;
+const seriesImage = `${base}/applied-ai-in-practice-ap-monogram-hires.webp`;
 const founder = { "@type": "Person", "@id": `${base}/#person`, name: series.founder, url: base };
 const venueAddress = `${workshopVenue.name}, ${workshopVenue.streetAddress}, ${workshopVenue.addressLocality}, ${workshopVenue.addressRegion} ${workshopVenue.postalCode}`;
 
@@ -17,7 +17,7 @@ export function workshopMetadata(workshop: Workshop, now: number): Metadata {
   const title = recap?.seoTitle ?? `${workshop.name} | ${series.name}`;
   const description = recap?.description ?? workshop.summary;
   const url = `${base}/events/${workshop.id}`;
-  const image = { url: seriesImage, width: 480, height: 480, alt: "Applied AI in Practice AP monogram" };
+  const image = { url: seriesImage, width: 1254, height: 1254, alt: "Applied AI in Practice AP monogram" };
   const openGraph = { title, description, url, siteName: series.name, images: [image] };
 
   return {

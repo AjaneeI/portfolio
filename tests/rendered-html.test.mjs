@@ -309,7 +309,7 @@ test('independent series preserves its place, credit, artwork and public calenda
   }
   assert.ok(html.indexOf('id="series"') > html.indexOf('id="hero-title"'));
   assert.ok(html.indexOf('id="series"') < html.indexOf('id="work"'));
-  assert.match(series, /src="\/applied-ai-in-practice-ap-monogram\.png"/);
+  assert.match(series, /src="\/applied-ai-in-practice-ap-monogram-hires\.webp"/);
   assert.doesNotMatch(series, /PEAAII|sponsor/i);
   assert.match(series, /Featured in UMass Boston News/);
   const links = [...series.matchAll(/href="([^"]+)"/g)].map(match => match[1]);

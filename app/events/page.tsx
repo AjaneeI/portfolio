@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- Preserve the approved original AP artwork without alteration. */
+/* eslint-disable @next/next/no-img-element -- Render the local high-resolution AP restoration directly. */
 /* eslint-disable @next/next/no-html-link-for-pages -- Native anchors preserve the established Vinext navigation behavior. */
 import type { Metadata } from "next";
 import { SiteNav } from "../site-nav";
@@ -13,12 +13,12 @@ const base = "https://ajaneeigharo.com";
 const url = base + "/events";
 const title = "Applied AI in Practice | Founded by Ajanee Igharo";
 const description = "Independent, founder-led AI education in Boston. Explore hands-on workshops and session recaps from Applied AI in Practice, founded by applied AI engineer Ajanee Igharo.";
-const mark = "/applied-ai-in-practice-ap-monogram.png";
+const mark = "/applied-ai-in-practice-ap-monogram-hires.webp";
 const universityFeature = "https://www.umb.edu/news/recent-news/mba-student-led-ai-workshop-and-speaker-series-coming-to-umass-boston/";
 
 export const metadata: Metadata = {
   title: { absolute: title }, description, alternates: { canonical: "/events" },
-  openGraph: { title, description, url, type: "website", images: [{ url: mark, width: 480, height: 480, alt: "Applied AI in Practice original AP monogram" }] },
+  openGraph: { title, description, url, type: "website", images: [{ url: mark, width: 1254, height: 1254, alt: "Applied AI in Practice AP monogram" }] },
   twitter: { card: "summary", title, description, images: [mark] },
 };
 
@@ -74,7 +74,7 @@ export default async function EventsPage() {
           <p className="events-intro">{series.descriptor} Bringing students, professionals, and industry practitioners together through hands-on workshops and meaningful professional engagement.</p>
           <p className="events-byline"><a href="#founder">Ajanee Igharo · Founder &amp; Series Lead</a></p>
           <a className="events-primary-cta" href={isArchive ? "#past-workshops" : series.calendarUrl} {...(!isArchive ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{isArchive ? "Explore the workshop archive" : "Explore the series calendar"}</a>
-        </div><div className="events-identity-art"><img src={mark} alt="Applied AI in Practice AP monogram" width="480" height="480" fetchPriority="high" /></div></div>
+        </div><div className="events-identity-art"><img src={mark} alt="Applied AI in Practice AP monogram" width="1254" height="1254" fetchPriority="high" /></div></div>
       </section>
       <nav className="events-section-nav" aria-label="On this page">
         {!isArchive && <a href="#programming">Programming</a>}<a href="#past-workshops">Workshop archive</a><a href="#recognition">Impact &amp; recognition</a><a href="#founder">Founder</a>{publicRecaps.length > 0 && <a href="#resources">Resources</a>}<a href="#inquiries">{isArchive ? "Contact" : "Collaborate"}</a>

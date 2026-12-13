@@ -15,7 +15,7 @@ async function listingAt(now) {
 
 test('completed workshop discovery leads to preserved recaps and calendar-first programming', async () => {
   const html = await listingAt('2026-12-12T17:00:00Z');
-  assert.match(html, /src="\/applied-ai-in-practice-ap-monogram.png"/);
+  assert.match(html, /src="\/applied-ai-in-practice-ap-monogram-hires.webp"/);
   for (const href of ['/events/gtm-engineering', '/events/becoming-ai-first', '/resume', '/#work', '/work/agentic-analytics-lab', 'https://www.linkedin.com/in/ajaneeigharo/']) {
     assert.ok(html.includes(`href="${href}"`), href);
   }
