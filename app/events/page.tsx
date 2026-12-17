@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const base = "https://ajaneeigharo.com";
 const url = base + "/events";
 const title = "Applied AI in Practice | Founded by Ajanee Igharo";
-const description = "Independent, founder-led AI education in Boston. Explore hands-on workshops and session recaps from Applied AI in Practice, founded by applied AI engineer Ajanee Igharo.";
+const description = "Explore Boston AI workshops and session recaps from Applied AI in Practice, an independent educational series founded by Ajanee Igharo.";
 const mark = "/applied-ai-in-practice-ap-monogram-hires.webp";
 const universityFeature = "https://www.umb.edu/news/recent-news/mba-student-led-ai-workshop-and-speaker-series-coming-to-umass-boston/";
 

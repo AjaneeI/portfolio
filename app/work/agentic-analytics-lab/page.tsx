@@ -5,7 +5,7 @@ import { projectMetadata, ProjectStructuredData } from "../../project-metadata";
 import { SiteNav } from "../../site-nav";
 import styles from "../_components/portfolio-case-study.module.css";
 const page = {
-  title: "Agentic Analytics Lab: Analytics Agent Evaluation | Ajanee Igharo",
+  title: "Agentic Analytics Lab: AI Agent Evaluation | Ajanee Igharo",
   description: "Evaluation-driven analytics-agent lab testing when specialized execution is worth added complexity, with ClickHouse, guardrails, CI, and failure analysis.",
   url: "https://ajaneeigharo.com/work/agentic-analytics-lab",
   dateModified: "2026-11-20",

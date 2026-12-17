@@ -43,7 +43,7 @@ for (const [name, now, expectedUpcoming, expectedPast] of [
       }
       const home = await page('/');
       const series = section(home, 'series');
-      assert.ok(home.includes('I’m joining Stellix as an AI Knowledge Platform Analyst on December 7, 2026.'));
+      assert.ok(home.includes('I joined Stellix as an AI Knowledge Platform Analyst on December 7, 2026.'));
       assert.ok(series.includes('Founded &amp; led by Ajanee Igharo'));
       assert.match(series, visibleUpcoming.length ? /Upcoming workshops/ : /Recent workshops/);
       if (visibleUpcoming.length) assert.match(series, /aria-label="Join waitlist: Becoming AI-First/);

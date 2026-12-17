@@ -106,7 +106,7 @@ test('project pages publish self-contained article metadata', async () => {
   const projects = [
     {
       path: '/work/agentic-analytics-lab',
-      title: 'Agentic Analytics Lab: Analytics Agent Evaluation | Ajanee Igharo',
+      title: 'Agentic Analytics Lab: AI Agent Evaluation | Ajanee Igharo',
       description: 'Evaluation-driven analytics-agent lab testing when specialized execution is worth added complexity, with ClickHouse, guardrails, CI, and failure analysis.',
       modified: '2026-11-20',
     },
@@ -313,7 +313,7 @@ test('independent series preserves its place, credit, artwork and public calenda
   assert.doesNotMatch(series, /PEAAII|sponsor/i);
   assert.match(series, /Featured in UMass Boston News/);
   const links = [...series.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(links, ['https://www.umb.edu/news/recent-news/mba-student-led-ai-workshop-and-speaker-series-coming-to-umass-boston/#:~:text=The%20Applied%20AI%20in%20Practice%20workshop%20and%20speaker%20series%20was%20created', ...(manualArchive ? ['/events/becoming-ai-first', '/events/gtm-engineering'] : ['https://lu.ma/applied-ai-in-practice', 'https://lu.ma/applied-ai-in-practice']), '/events']);
+  assert.deepEqual(links, ['https://www.umb.edu/news/recent-news/mba-student-led-ai-workshop-and-speaker-series-coming-to-umass-boston/#:~:text=The%20Applied%20AI%20in%20Practice%20workshop%20and%20speaker%20series%20was%20created', ...(manualArchive ? ['/events/becoming-ai-first', '/events/gtm-engineering'] : ['https://lu.ma/applied-ai-in-practice', 'https://lu.ma/applied-ai-in-practice']), '/events', 'https://www.linkedin.com/company/applied-ai-in-practice/']);
 });
 
 test('workshops publish the approved programs and link both approved registration pages', async () => {
@@ -512,4 +512,81 @@ test('resume headings retain spaces when responsive or print CSS hides line brea
   }
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1];
   assert.equal(textContent(h1), 'Technical depth. Human context.');
+});
+
+test('homepage ProfilePage links the existing canonical Person and website identities', async () => {
+  const html = await page('/');
+  const nodes = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .flatMap(match => { const data = JSON.parse(match[1]); return data['@graph'] ?? [data]; });
+  const profile = nodes.find(node => node['@type'] === 'ProfilePage');
+  assert.equal(profile.mainEntity['@id'], nodes.find(node => node['@type'] === 'Person')['@id']);
+  assert.equal(profile.isPartOf['@id'], nodes.find(node => node['@type'] === 'WebSite')['@id']);
+  assert.equal(profile.url, 'https://ajaneeigharo.com/');
+  assert.ok(html.includes('I joined Stellix as an AI Knowledge Platform Analyst on December 7, 2026.'));
+  assert.doesNotMatch(await page('/events'), /"@type":"ProfilePage"/);
+});
+
+test('IndexNow verification asset retains exact filename and bytes in production build', async () => {
+  const { readFileSync } = await import('node:fs');
+  const key = '9e4899e23da5ce852843111715c2d008';
+  assert.equal(readFileSync('public/' + key + '.txt', 'utf8'), key);
+  assert.equal(readFileSync('dist/client/' + key + '.txt', 'utf8'), key);
+});
+
+test('events description is concise without changing the founder or program identity', async () => {
+  const html = await page('/events');
+  const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+  assert.ok(description && description.length <= 160);
+  assert.match(description, /Applied AI in Practice.*founded by Ajanee Igharo/);
+});
+
+test('research index and approved article are crawlable, linked, and have independent metadata', async () => {
+  const { article, articlePath, articleUrl } = await import('../app/insights/articles.ts');
+  const home = await page('/');
+  const listing = await page('/insights');
+  const html = await page(articlePath);
+  assert.match(home, /href="\/insights"/);
+  assert.ok(listing.includes('href="' + articlePath + '"'));
+  assert.match(listing, /<link rel="canonical" href="https:\/\/ajaneeigharo\.com\/insights"/);
+  assert.ok(html.includes('<link rel="canonical" href="' + articleUrl + '"'));
+  assert.match(html, /<title>Joy Buolamwini &amp; Enterprise AI Evaluation \| Ajanee Igharo<\/title>/);
+  assert.match(html, /name="author" content="Ajanee Igharo"/);
+  assert.match(html, /property="og:type" content="article"/);
+  const heading = textContent(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1]);
+  assert.equal(heading, article.title);
+  assert.equal((html.match(/<h1\b/g)||[]).length,1);
+  const prose = html.match(/<div class="insights-prose">([\s\S]*?)<\/div>/)[1];
+  const text = textContent(prose);
+  for (const p of [...article.introduction,...article.sections.flatMap(s=>[s.heading,...s.paragraphs,...s.bullets])]) assert.ok(text.includes(p),p);
+  for (const ref of article.references) assert.ok(html.includes('href="' + ref.url + '"'));
+  const nodes = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .flatMap(match=>{const data=JSON.parse(match[1]);return data['@graph']??[data];});
+  const data=nodes.find(node=>node['@type']==='Article');
+  assert.equal(data.headline,article.title);
+  assert.equal(data.author['@id'],'https://ajaneeigharo.com/#person');
+  assert.deepEqual(data.citation,article.references.map(r=>r.url));
+  assert.equal(data.datePublished,'2026-12-17');
+  const sitemap=await (await response('/sitemap.xml')).text();
+  assert.ok(sitemap.includes('https://ajaneeigharo.com/insights</loc>'));
+  assert.ok(sitemap.includes(articleUrl+'</loc>'));
+});
+
+test('research layout retains accessible heading hierarchy and responsive reading styles', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync('app/insights/insights.css','utf8');
+  const global = readFileSync('app/globals.css','utf8');
+  const html = await page('/insights/joy-buolamwini-enterprise-ai-evaluation');
+  assert.match(html, /<main id="main-content" class="insights-page">/);
+  assert.match(html, /<article class="insights-article">/);
+  assert.match(html, /<a class="skip-link" href="#main-content">/);
+  assert.match(html, /<details class="mobile-menu">/);
+  assert.match(html, /<a[^>]*aria-current="page"[^>]*href="\/insights"/);
+  assert.equal((html.match(/<h2\b/g)||[]).length,4);
+  assert.match(css, /\.insights-prose\s*\{[^}]*max-width:\s*730px[^}]*font-size:\s*18px[^}]*line-height:\s*1\.8/);
+  assert.match(css, /\.insights-references a\s*\{[^}]*overflow-wrap:\s*anywhere/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*\.insights-entry\s*\{[^}]*grid-template-columns:\s*1fr/);
+  assert.match(css, /@media \(max-width: 760px\)[\s\S]*\.insights-prose\s*\{[^}]*font-size:\s*17px/);
+  assert.match(global, /@media \(min-width:761px\) and \(max-width:1050px\)/);
+  assert.match(global, /@media \(max-width:760px\)[\s\S]*\.desktop-nav,\.nav-contact\s*\{\s*display:none/);
+  assert.equal((await response('/robots.txt')).status,200);
 });
