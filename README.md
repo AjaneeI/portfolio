@@ -1,8 +1,6 @@
-> Deployment source: the Sites repository for project `appgprj_6a77ef93ffe481918671673f4ff051da`. This public GitHub mirror is synchronized with Sites source commit `1083bfdfb42f2efdeb13981859e8a46d2933a9bb` (Version 68). Pushing to GitHub alone does not publish the site. See [release notes](docs/seo-release.md).
-
 # Ajanee Igharo | Applied AI Engineer
 
-Public source mirror for [ajaneeigharo.com](https://ajaneeigharo.com), an evidence-oriented portfolio for applied AI engineering and AI for knowledge work.
+Production source for [ajaneeigharo.com](https://ajaneeigharo.com), an evidence-oriented portfolio for applied AI engineering and AI for knowledge work.
 
 ## Portfolio contract
 

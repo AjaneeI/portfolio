@@ -1,0 +1,26 @@
+.record-page { width:min(1120px,calc(100% - 96px)); margin:auto; padding:80px 0 100px; }
+.record-intro h1 { font:400 clamp(3.4rem,7vw,6.5rem)/1.01 Georgia,serif; letter-spacing:-.06em; margin:0; }
+.record-intro em { color:var(--green); }
+.record-intro nav { display:flex; flex-wrap:wrap; align-items:center; gap:0 28px; margin:32px 0 48px; }
+.record-page nav a, .record-link { display:inline-flex; align-items:center; min-height:44px; color:var(--green); font-size:1rem; line-height:1.45; font-weight:600; text-decoration:underline; text-underline-offset:5px; }
+.record-page section, .record-page aside { padding:32px 0 42px; border-top:1px solid var(--green); scroll-margin-top:20px; }
+.record-page h2 { margin:0; font:400 clamp(2.2rem,4vw,3.45rem)/1.08 Georgia,serif; color:var(--green); letter-spacing:-.04em; }
+.record-page ul { list-style:none; padding:0; margin:8px 0 0; }
+.record { display:grid; grid-template-columns: minmax(165px,1fr) minmax(0,3fr); gap:32px; padding:32px 0; scroll-margin-top:20px; }
+.record + .record { border-top:1px solid var(--line); }
+.record h3 { max-width:760px; font:400 clamp(1.6rem,2.7vw,2.25rem)/1.15 Georgia,serif; letter-spacing:-.03em; margin:0; text-wrap:pretty; }
+.record h3 a { text-decoration:underline; text-decoration-color:var(--line); text-decoration-thickness:1px; text-underline-offset:.13em; }
+.record h3 a:hover, .record h3 a:focus-visible { color:var(--green); text-decoration-color:currentColor; }
+.record p { font-size:1rem; line-height:1.55; color:var(--soft); margin:12px 0 0; }
+.record-note { display:flex; flex-direction:column; gap:5px; color:var(--green); font-size:.9375rem; padding-top:5px; }
+.record-note time { font-weight:600; }
+.record-page aside { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-bottom:0; }
+@media(max-width:760px) {
+  .record-page { width:calc(100% - 44px); padding:48px 0 72px; }
+  .record-intro h1 { font-size:clamp(2.42rem,10.6vw,4.5rem); }
+  .record-intro nav { gap:0 18px; margin:24px 0 32px; }
+  .record-intro nav a { font-size:.9375rem; }
+  .record-page section { padding:24px 0 20px; }
+  .record { grid-template-columns:1fr; gap:11px; padding:24px 0; }
+  .record-note { padding:0; flex-flow:row wrap; gap:4px 14px; font-size:.875rem; }
+}
