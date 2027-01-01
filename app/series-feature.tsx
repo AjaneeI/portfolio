@@ -33,7 +33,7 @@ export async function SeriesFeature() {
                 <h4 id="home-moore-title">Shaping the AI Economy: A Fireside Chat with State Senator Michael Moore</h4>
                 <p>Moderated by Ajanee Igharo · Venture Development Center, UMass Boston</p>
                 <p>Free and open to the public · AI policy, innovation and workforce opportunities</p>
-                <a href="https://luma.com/o8obgptx" data-workshop-action="registration" target="_blank" rel="noopener noreferrer" aria-label="Free registration: Shaping the AI Economy (opens in a new tab)">Event details &amp; free registration</a>
+                <a href={series.calendarUrl} data-workshop-action="registration" target="_blank" rel="noopener noreferrer" aria-label="Free registration via the series calendar: Shaping the AI Economy (opens in a new tab)">Event details &amp; free registration</a>
               </div>
             </article>
           </>}

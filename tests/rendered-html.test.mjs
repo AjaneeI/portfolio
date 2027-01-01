@@ -313,12 +313,12 @@ test('independent series preserves its place, credit, artwork and public calenda
   assert.doesNotMatch(series, /PEAAII|sponsor/i);
   assert.match(series, /Featured in UMass Boston News/);
   const links = [...series.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(links, ['https://www.umb.edu/news/recent-news/mba-student-led-ai-workshop-and-speaker-series-coming-to-umass-boston/#:~:text=The%20Applied%20AI%20in%20Practice%20workshop%20and%20speaker%20series%20was%20created', ...(manualArchive ? ['/events/becoming-ai-first', '/events/gtm-engineering'] : ['https://lu.ma/applied-ai-in-practice', 'https://lu.ma/applied-ai-in-practice']), '/events']);
+  assert.deepEqual(links, ['https://www.umb.edu/news/recent-news/mba-student-led-ai-workshop-and-speaker-series-coming-to-umass-boston/#:~:text=The%20Applied%20AI%20in%20Practice%20workshop%20and%20speaker%20series%20was%20created', ...(manualArchive ? ['/events/becoming-ai-first', '/events/gtm-engineering'] : ['https://lu.ma/applied-ai-in-practice', 'https://lu.ma/applied-ai-in-practice', 'https://lu.ma/applied-ai-in-practice']), '/events']);
 });
 
-test('workshops publish the approved programs and link both approved registration pages', async () => {
+test('workshop cards preserve their programs and calendar-first registration independently of other events', async () => {
   const html = await page('/');
-  const sessions = [...html.matchAll(/<article class="series-event"[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]).sort((a, b) => Number(b.includes('GTM Engineering')) - Number(a.includes('GTM Engineering')));
+  const sessions = [...html.matchAll(/<article class="series-event"[^>]*aria-labelledby="session-[^"]+"[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]).sort((a, b) => Number(b.includes('GTM Engineering')) - Number(a.includes('GTM Engineering')));
   assert.equal(sessions.length, 2);
   assert.match(sessions[0], /GTM Engineering: Building AI-Powered Workflows with Claude &amp; MCP/);
   assert.match(sessions[0], /Amrutha “Amu” Killada/);

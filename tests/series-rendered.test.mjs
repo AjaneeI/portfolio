@@ -26,6 +26,27 @@ test('completed workshop discovery leads to preserved recaps and calendar-first 
   else assert.match(html, /data-contact-purpose="speaker"/);
 });
 
+test('Moore event uses the series calendar and expires at its end on both public routes', async () => {
+  for (const [now, visible] of [['2027-02-10T18:59:59.999Z', series.mode !== 'archive'], ['2027-02-10T19:00:00Z', false]]) {
+    const worker = createWorker(undefined, { now: Date.parse(now) });
+    try {
+      for (const [path, heading] of [['/', 'home-moore-title'], ['/events', 'moore-event-title']]) {
+        const response = await worker.fetch(new Request('http://localhost' + path, { headers: { accept: 'text/html' } }));
+        assert.equal(response.status, 200);
+        const html = (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+        const event = [...html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)]
+          .map(match => match[0]).find(article => article.includes(`aria-labelledby="${heading}"`));
+        assert.equal(Boolean(event), visible, `${path}: Moore event visibility at ${now}`);
+        if (visible) {
+          assert.match(event, /href="https:\/\/lu\.ma\/applied-ai-in-practice"/);
+          assert.match(event, /2027-02-10T13:00:00-05:00/);
+          assert.doesNotMatch(event, /href="https:\/\/luma\.com\/o8obgptx"/);
+        }
+      }
+    } finally { await worker.dispose(); }
+  }
+});
+
 test('the May boundary removes future-program invitations while preserving the legacy', async () => {
   const before = await listingAt('2027-06-01T03:59:59.999Z');
   const after = await listingAt('2027-06-01T04:00:00Z');

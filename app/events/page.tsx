@@ -95,7 +95,7 @@ export default async function EventsPage() {
             <p>A conversation about Massachusetts AI policy, responsible innovation, entrepreneurship, economic development and workforce opportunities, followed by audience Q&amp;A.</p>
             <p>Venture Development Center, UMass Boston · Wheatley Peters Hall, 3rd Floor · 100 Morrissey Boulevard, Boston.</p>
             <p>Free and open to the public. Please register in advance. Admission is subject to venue occupancy and applicable university safety requirements.</p>
-            <div className="events-inline-links"><a className="events-details-link" href="https://luma.com/o8obgptx" target="_blank" rel="noopener noreferrer">Event details &amp; free registration</a></div>
+            <div className="events-inline-links"><a className="events-details-link" href={series.calendarUrl} target="_blank" rel="noopener noreferrer">Event details &amp; free registration</a></div>
           </div>
         </article>}
         {upcoming.length > 0 ? <section id="upcoming-workshops" aria-labelledby="events-upcoming-title"><h3 id="events-upcoming-title" className="events-subheading">Upcoming workshops</h3><WorkshopList records={upcoming} now={now} /></section> : <p className="events-empty-state">Explore upcoming events and registration details in the calendar below.</p>}
