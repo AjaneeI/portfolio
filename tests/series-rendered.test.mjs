@@ -39,6 +39,7 @@ test('Moore event uses the series calendar and expires at its end on both public
         assert.equal(Boolean(event), visible, `${path}: Moore event visibility at ${now}`);
         if (visible) {
           assert.match(event, /href="https:\/\/lu\.ma\/applied-ai-in-practice"/);
+          assert.match(event, /<a\b[^>]*href="https:\/\/lu\.ma\/applied-ai-in-practice"[^>]*data-workshop-action="registration"/, `${path}: registration intent must be distinguishable from calendar browsing`);
           assert.match(event, /2027-02-10T13:00:00-05:00/);
           assert.doesNotMatch(event, /href="https:\/\/luma\.com\/o8obgptx"/);
         }
